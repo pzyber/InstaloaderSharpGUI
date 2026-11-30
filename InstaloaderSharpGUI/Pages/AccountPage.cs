@@ -313,7 +313,7 @@ namespace InstaloaderSharpGUI.Pages
             SetBusy(true, "Checking session…");
             RunBackground(() =>
             {
-                using (Instaloader loader = Library.CreateLookupLoader(o))
+                using (Instaloader loader = Library.CreateLookupLoader(o, reportCookieErrors: true))
                 {
                     string user = loader.Context.IsLoggedIn ? loader.TestLogin() : null;
                     Image avatar = null;
@@ -345,6 +345,12 @@ namespace InstaloaderSharpGUI.Pages
             }, e =>
             {
                 SetBusy(false);
+                if (e is LoginException)
+                {
+                    State.VerifiedUser = null;
+                    State.Avatar = null;
+                    State.NotifyAccountChanged();
+                }
                 ShowError(e.Message, "Checking the session failed");
             });
         }

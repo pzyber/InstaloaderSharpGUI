@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using InstaloaderSharp;
+using InstaloaderSharp.Json;
 using InstaloaderSharpGUI.Core;
 using InstaloaderSharpGUI.Pages;
 using InstaloaderSharpGUI.UI;
@@ -365,6 +367,74 @@ namespace InstaloaderSharpGUI.Tests
                     }
                 }
             });
+        }
+
+        [TestMethod]
+        public void SignedOutLookUpWorksWithoutTheDetailsThatRequireLogin()
+        {
+            // Regression: the website and business details are not given to signed-out visitors, and the look-up failed.
+            LookupPage.InfoData d = LookUpProfile(false, ProfileNode());
+            Assert.AreEqual("Some User", d.Title);
+            Assert.AreEqual("@someuser  ·  ID 25025320", d.Subtitle);
+            Assert.AreEqual("bio", d.Body);
+            Assert.IsNull(d.External);
+            CollectionAssert.AreEqual(new[] { "–", "7", "3" }, d.Stats.Select(s => s.Value).ToList());
+            CollectionAssert.AreEqual(new[] { "Verified" }, d.Badges);
+        }
+
+        [TestMethod]
+        public void LookUpShowsTheLoginDetailsThatAreGiven()
+        {
+            foreach (bool loggedIn in new[] { false, true })
+            {
+                JObject node = ProfileNode();
+                node["external_url"] = "https://example.com/";
+                node["is_business_account"] = true;
+                node["business_category_name"] = "Museum";
+                LookupPage.InfoData d = LookUpProfile(loggedIn, node);
+                Assert.AreEqual("https://example.com/", d.External);
+                CollectionAssert.AreEqual(new[] { "Verified", "Museum" }, d.Badges);
+            }
+        }
+
+        [TestMethod]
+        public void SignedInLookUpReportsMissingLogin()
+        {
+            try
+            {
+                LookUpProfile(true, ProfileNode());
+                Assert.Fail("LoginRequiredException expected");
+            }
+            catch (LoginRequiredException)
+            {
+            }
+        }
+
+        private static JObject ProfileNode()
+        {
+            return new JObject
+            {
+                { "id", "25025320" },
+                { "username", "someuser" },
+                { "full_name", "Some User" },
+                { "biography", "bio" },
+                { "is_verified", true },
+                { "is_private", false },
+                { "followed_by_viewer", false },
+                { "edge_owner_to_timeline_media", new JObject { { "count", JValue.Null } } },
+                { "edge_followed_by", new JObject { { "count", 7 } } },
+                { "edge_follow", new JObject { { "count", 3 } } }
+            };
+        }
+
+        private static LookupPage.InfoData LookUpProfile(bool loggedIn, JObject node)
+        {
+            using (var loader = new Instaloader(sleep: false, quiet: true, maxConnectionAttempts: 1))
+            {
+                var d = new LookupPage.InfoData();
+                LookupPage.AddProfileDetails(d, new Profile(loader.Context, node), loggedIn);
+                return d;
+            }
         }
 
         [TestMethod]

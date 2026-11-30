@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using InstaloaderSharp;
+using InstaloaderSharp.Python;
 using InstaloaderSharpGUI.Core;
 using InstaloaderSharpGUI.UI;
 
@@ -117,7 +118,7 @@ namespace InstaloaderSharpGUI.Pages
                 SetStatus(message, Theme.TextSecondary, Glyphs.Refresh);
         }
 
-        private sealed class InfoData
+        internal sealed class InfoData
         {
             public string Title, Subtitle, Body, Target, Username, Url, External;
             public List<KeyValuePair<string, string>> Stats = new List<KeyValuePair<string, string>>();
@@ -174,19 +175,7 @@ namespace InstaloaderSharpGUI.Pages
                     else
                     {
                         Profile p = Profile.FromUsername(loader.Context, target);
-                        d.IsProfile = true;
-                        d.Username = p.Username;
-                        d.Target = p.Username;
-                        d.Title = string.IsNullOrEmpty(p.FullName) ? "@" + p.Username : p.FullName;
-                        d.Subtitle = "@" + p.Username + "  ·  ID " + p.Userid;
-                        d.Body = p.Biography;
-                        d.External = p.ExternalUrl;
-                        d.Stats.Add(new KeyValuePair<string, string>("Posts", N(p.Mediacount)));
-                        d.Stats.Add(new KeyValuePair<string, string>("Followers", N(p.Followers)));
-                        d.Stats.Add(new KeyValuePair<string, string>("Following", N(p.Followees)));
-                        if (p.IsVerified) d.Badges.Add("Verified");
-                        if (p.IsPrivate) d.Badges.Add(p.FollowedByViewer ? "Private · you follow" : "Private");
-                        if (p.IsBusinessAccount) d.Badges.Add(string.IsNullOrEmpty(p.BusinessCategoryName) ? "Business" : p.BusinessCategoryName);
+                        AddProfileDetails(d, p, loader.Context.IsLoggedIn);
                         Profile profile = p;
                         string story = StoryBadge(loader.Context.IsLoggedIn,
                                                   () => loader.GetStories(new List<long> { profile.Userid }).Sum(s => s.Itemcount),
@@ -216,6 +205,43 @@ namespace InstaloaderSharpGUI.Pages
                     msg = "Instagram requires login for this. Sign in on the Account page. (" + msg + ")";
                 SetStatus(msg, Theme.Error, Glyphs.Error);
             });
+        }
+
+        internal static void AddProfileDetails(InfoData d, Profile p, bool loggedIn)
+        {
+            d.IsProfile = true;
+            d.Username = p.Username;
+            d.Target = p.Username;
+            d.Title = string.IsNullOrEmpty(p.FullName) ? "@" + p.Username : p.FullName;
+            d.Subtitle = "@" + p.Username + "  ·  ID " + p.Userid;
+            d.Body = p.Biography;
+            d.External = LoginDetail(loggedIn, () => p.ExternalUrl);
+            d.Stats.Add(new KeyValuePair<string, string>("Posts", N(p.Mediacount)));
+            d.Stats.Add(new KeyValuePair<string, string>("Followers", N(p.Followers)));
+            d.Stats.Add(new KeyValuePair<string, string>("Following", N(p.Followees)));
+            if (p.IsVerified) d.Badges.Add("Verified");
+            if (p.IsPrivate) d.Badges.Add(p.FollowedByViewer ? "Private · you follow" : "Private");
+            if (LoginDetail(loggedIn, () => p.IsBusinessAccount))
+            {
+                string category = LoginDetail(loggedIn, () => p.BusinessCategoryName);
+                d.Badges.Add(string.IsNullOrEmpty(category) ? "Business" : category);
+            }
+        }
+
+        /// <summary>
+        /// A detail that Instagram only gives to signed-in users, or its default when anonymous and Instagram did not
+        /// give it (LoginRequiredException since InstaloaderSharp 1.1.8, PyKeyError before).
+        /// </summary>
+        private static T LoginDetail<T>(bool loggedIn, Func<T> detail)
+        {
+            try
+            {
+                return detail();
+            }
+            catch (Exception e) when (!loggedIn && (e is LoginRequiredException || e is PyKeyError))
+            {
+                return default(T);
+            }
         }
 
         /// <summary>

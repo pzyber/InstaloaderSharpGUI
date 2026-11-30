@@ -119,6 +119,7 @@ When a download of many posts stops early, whether because you stopped it, becau
 
 - Resume files expire after 29 days; then the download starts from the beginning.
 - A download can only be resumed with the same account it was started with (or anonymously both times).
+- A download of your saved posts that was interrupted with InstaloaderSharp 1.1.7 or earlier, or with Instaloader, cannot be resumed with InstaloaderSharp 1.1.8 or later, and the other way round. It starts from the beginning; files that already exist are not downloaded again.
 - Resuming can be turned off, and the file names changed, under *Settings → Resuming interrupted downloads*; see the [Settings reference](Settings-reference#resuming-interrupted-downloads).
 
 See [Interrupting and resuming](https://github.com/pzyber/InstaloaderSharp/wiki/Interrupting-and-resuming) in the InstaloaderSharp manual.

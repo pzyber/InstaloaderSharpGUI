@@ -203,9 +203,10 @@ namespace InstaloaderSharpGUI.Core
 
         /// <summary>
         /// Creates a loader for look-ups (profile info, search). Reuses the saved session when signed in, but never
-        /// prompts; falls back to anonymous access.
+        /// prompts; falls back to anonymous access. With <paramref name="reportCookieErrors"/>, failing to import the
+        /// browser's session is an error instead (e.g. when Instagram wants the account verified).
         /// </summary>
-        public static Instaloader CreateLookupLoader(JobOptions o)
+        public static Instaloader CreateLookupLoader(JobOptions o, bool reportCookieErrors = false)
         {
             JobOptions lookup = o.Clone();
             lookup.Quiet = false;
@@ -219,6 +220,11 @@ namespace InstaloaderSharpGUI.Core
             }
             catch (Exception e)
             {
+                if (reportCookieErrors && o.Mode == LoginMode.BrowserCookies)
+                {
+                    loader.Close();
+                    throw;
+                }
                 Console.Error.WriteLine("Warning: Looking up anonymously - could not load your session: " + e.Message);
             }
             return loader;
