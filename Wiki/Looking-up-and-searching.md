@@ -28,7 +28,7 @@ Type a username or paste a profile's Instagram link into the box, and click **Lo
 | **Story · 3 items** / **Has story · sign in to download** | The profile has a current story; see below |
 | **Follows you** | The profile follows the account you are signed in with |
 
-Looking up works anonymously too, but some profiles (for example age-restricted ones) are only found, and some details only shown, when you are signed in. The look-up uses your saved session or browser cookies, as set on the Account page, and never asks for a password.
+Looking up works anonymously too, but some profiles (for example age-restricted ones) are only found, and some details only shown, when you are signed in. The website and the business category are left out, and the number of posts is shown as **–**, if Instagram does not give them. The look-up uses your saved session or browser cookies, as set on the Account page, and never asks for a password.
 
 ## Looking up a hashtag
 
@@ -77,7 +77,7 @@ On the Download page, double-click a profile in the target list, or right-click 
 | Message | Meaning |
 |---|---|
 | *Profile not found: …* | The username is wrong, the profile was renamed or deleted, it blocked you, or it is restricted and you are not signed in |
-| *Instagram requires login for this. Sign in on the Account page.* | Instagram did not answer the anonymous request |
+| *Instagram requires login for this. Sign in on the Account page.* | Instagram did not answer the anonymous request. If it happens for every profile, see [Troubleshooting and FAQ](Troubleshooting-and-FAQ#look-up-and-search) |
 | *Single posts cannot be previewed here - add them to the download list directly.* | You entered a post's link or shortcode; only profiles and hashtags can be previewed |
 | *Search failed: …* | See [Searching Instagram](#searching-instagram); for other errors, see [Troubleshooting and FAQ](Troubleshooting-and-FAQ#look-up-and-search) |
 

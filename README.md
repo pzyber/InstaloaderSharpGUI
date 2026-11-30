@@ -4,7 +4,7 @@ A Graphical User Interface program for [InstaloaderSharp](https://github.com/pzy
 captions and other metadata from Instagram: whole profiles, single posts, hashtags, locations, your feed, your
 saved posts, stories and highlights. It does this without a command line.
 
-This version of InstaloaderSharp GUI has been tested for compatibility with InstaloaderSharp 1.1.7, but might be compatible with later versions.
+This version of InstaloaderSharp GUI has been tested for compatibility with InstaloaderSharp 1.1.8, but might be compatible with later versions.
 
 Everything that InstaloaderSharp's command line can do is available in the GUI. The GUI does not start
 `InstaloaderSharp.exe` as a separate process. It uses it as a library, so you also get things the console
@@ -343,7 +343,7 @@ because recent Chrome versions encrypt cookies in a way that other programs cann
 ### Checking and signing out
 
 * **Check session** verifies with Instagram that the saved session (or the browser's cookies) is still valid,
-  and shows your profile picture.
+  and shows your profile picture. Otherwise it says why the session cannot be used.
 * **Sign out** deletes the saved session file (after asking) and switches to anonymous.
 
 ### Saved sessions
@@ -426,7 +426,8 @@ The **Look up** page lets you check what you are about to download.
     *Follows you*, and the current story. When you are signed in, *Story · 3 items* means the profile has a
     story right now that **Stories** would download (it is checked the same way a download fetches it). When
     you are not signed in, *Has story · sign in to download* means the profile has a public story, which can
-    only be downloaded when signed in. Without a current story, no story badge is shown.
+    only be downloaded when signed in. Without a current story, no story badge is shown. The website and the
+    business category are usually only shown when you are signed in.
   * For a hashtag you see its picture, description and number of posts.
 * **Search** (or **Enter** when you typed several words) searches Instagram for matching **profiles**,
   **hashtags** and **locations**. For each result, **Add** adds it to the download list and **Details**

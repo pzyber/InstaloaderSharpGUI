@@ -57,7 +57,7 @@ Enter your Instagram username on the Account page, not your e-mail address or ph
 Instagram wants to confirm that it is you. Open the link in a browser where you are signed in to the same account, follow the instructions, and try again. Or use **Browser cookies**.
 
 ***Instagram asks to verify the account: it redirected … to its verification page***
-The session is valid, but Instagram wants the account verified before it answers further requests. Open instagram.com in a web browser signed in with the account and complete the verification there; the program cannot do it for you. Then let the account rest for a while before downloading again. The message appears when signing in, importing cookies or checking the session, and a download then ends with **Login failed**; when Instagram asks during a download, it ends with **Download aborted**, and the position is saved. Older versions of InstaloaderSharp report the session as not signed in instead: **Check session** says that there is no valid session, and a download asks for the password. Use InstaloaderSharp 1.1.5 or later.
+The session is valid, but Instagram wants the account verified before it answers further requests. Open instagram.com in a web browser signed in with the account and complete the verification there; the program cannot do it for you. Then let the account rest for a while before downloading again. The message appears when signing in, importing cookies or checking the session, and a download then ends with **Login failed**; when Instagram asks during a download, it ends with **Download aborted**, and the position is saved. Older versions of InstaloaderSharp report the session as not signed in instead: **Check session** says that there is no valid session, and a download asks for the password (with a saved session) or ends with **Login failed** (with browser cookies). Use InstaloaderSharp 1.1.5 or later. With browser cookies, **Check session** in InstaloaderSharp GUI 1.0.5 and earlier always says *No valid Instagram session was found in the browser* instead, although the session is valid; use a later version.
 
 **Importing browser cookies finds no cookies, or is not signed in.**
 Sign in to instagram.com in that browser first. Close Chromium-based browsers (Chrome, Edge, Brave, Opera, Vivaldi) before importing. Recent Chrome versions encrypt cookies so that only Chrome can read them; use Firefox or LibreWolf.
@@ -116,6 +116,9 @@ Instagram answered the details of a post without the post; it has answered norma
 **Downloading the reels of a profile with many reels got the account flagged.**
 Each reel is loaded with a request of its own. Older versions of InstaloaderSharp also ask Instagram's app for each video's details, two requests per reel; use InstaloaderSharp 1.1.3 or later, which needs one. The first download of a profile with many reels still takes about one request per reel; with **Fast update** or **Remember latest downloads**, later downloads only load the new reels. Spread first downloads of large profiles over several days, one profile at a time.
 
+**Not signed in, a single post cannot be downloaded (*Rate limit exceeded*, error 1675004).**
+Instagram rejects the query that older versions of InstaloaderSharp use. Use InstaloaderSharp 1.1.8 or later, which loads the post from its page. If the message is *Login required to access post …*, Instagram only shows the post to signed-in users; sign in on the Account page.
+
 **Signed in, no posts are downloaded, and the output mentions a redirect to `https://www.instagram.com/`.**
 Use InstaloaderSharp 1.0.2 or later; see [Compatibility with InstaloaderSharp](Compatibility-with-InstaloaderSharp#features-that-need-a-newer-instaloadersharp).
 
@@ -133,10 +136,16 @@ Instagram refuses to list the items of some highlights. Use InstaloaderSharp 1.1
 **Stories are on, but no story is downloaded.**
 The profile has no current story; stories disappear after 24 hours. When you are signed in, the [Look up](Looking-up-and-searching#the-story-badge) page shows **Story · N items** when there is one. If it does and the download still gets nothing, check with `InstaloaderSharp.exe` (see [above](#is-it-a-gui-problem)).
 
+**Saved posts fail with *Expecting value: line 1 column 1 (char 0)*.**
+Instagram redirects the query that older versions of InstaloaderSharp use, for some accounts. Use InstaloaderSharp 1.1.8 or later, and keep **Use iPhone API** on (*Settings → Connection*): the list is then loaded through Instagram's app interface.
+
 **The feed contains fewer posts than in the app.**
 Posts that Instagram suggests from accounts you do not follow are skipped.
 
 ## Look up and search
+
+**When you are not signed in, Look up fails for every profile, with *'external_url'* or *Login required to access the external URL of a profile.***
+Instagram does not give the website and the business category to signed-out visitors, and InstaloaderSharp GUI 1.0.5 and earlier fail without them. Use a later version, which leaves them out, or sign in on the Account page.
 
 ***Search failed: Searching Instagram requires login. - sign in on the Account page.***
 Instagram only answers searches from signed-in accounts. Sign in on the Account page.

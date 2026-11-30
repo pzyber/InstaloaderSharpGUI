@@ -68,6 +68,37 @@ namespace InstaloaderSharpGUI.Tests
         }
 
         [TestMethod]
+        public void CheckingTheSessionReportsWhyTheBrowserSessionCannotBeUsed()
+        {
+            // Regression: the reason (e.g. that Instagram wants the account verified) was replaced by "no valid session".
+            var o = new JobOptions { Mode = LoginMode.BrowserCookies, Browser = "no such browser" };
+            try
+            {
+                Library.CreateLookupLoader(o, reportCookieErrors: true).Dispose();
+                Assert.Fail("InvalidArgumentException expected");
+            }
+            catch (InvalidArgumentException err)
+            {
+                StringAssert.Contains(err.Message, "Loading cookies from the specified browser failed");
+            }
+
+            // A look-up still goes on anonymously.
+            using (Instaloader l = Library.CreateLookupLoader(o))
+                Assert.IsFalse(l.Context.IsLoggedIn);
+        }
+
+        [TestMethod]
+        public void CheckingASavedSessionThatDoesNotExistIsNotAnError()
+        {
+            using (new IsolatedAppData())
+            {
+                var o = new JobOptions { Mode = LoginMode.Login, Username = "someone" };
+                using (Instaloader l = Library.CreateLookupLoader(o, reportCookieErrors: true))
+                    Assert.IsFalse(l.Context.IsLoggedIn);
+            }
+        }
+
+        [TestMethod]
         public void CreateLoaderMapsEveryOption()
         {
             var o = new JobOptions

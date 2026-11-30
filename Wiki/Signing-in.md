@@ -96,7 +96,7 @@ See [Importing the login from your web browser](https://github.com/pzyber/Instal
 
 ## Checking the session and signing out
 
-- **Check session** asks Instagram whether the saved session (or the browser's cookies) is still valid. If it is, you see *Signed in as @username* and your profile picture appears on the page. If not, sign in again.
+- **Check session** asks Instagram whether the saved session (or the browser's cookies) is still valid. If it is, you see *Signed in as @username* and your profile picture appears on the page. If not, a dialog says why it cannot be used, for example that you need to sign in again or that Instagram wants the account verified.
 - **Sign out** deletes the saved session file (after asking) and switches to **Anonymous**. You will need your password, and possibly a two-factor code, to sign in again.
 
 Sessions end when you change your password, sign out of all devices, or Instagram ends them. A download with an expired session asks for the password again.
