@@ -41,6 +41,7 @@ Some features depend on fixes in InstaloaderSharp:
 
 | Feature | Needs InstaloaderSharp |
 |---|---|
+| Saving the rest when Instagram no longer has a file: videos of **stories and highlights** without their cover (older versions stop the whole download with *IndexError: list index out of range*), and the other items of a **post with several pictures or videos** (older versions skip the rest of the post) | 1.1.9 or later |
 | Downloading **single posts** without being signed in (Instagram rejects the query that older versions use); downloading your **saved posts** with accounts for which Instagram redirects the older query (older versions fail with *Expecting value: line 1 column 1 (char 0)*) | 1.1.8 or later |
 | **Highlights** of profiles that have highlights only for their subscribers: these are skipped and the other highlights are downloaded (older versions stop the download with a *NullReferenceException*) | 1.1.7 or later |
 | One request per tagged picture post instead of two when signed in, which makes it less likely that Instagram asks to verify the account; continuing when Instagram lists a post without its pictures (older versions stop the whole download with *IndexError: list index out of range*) | 1.1.6 or later |

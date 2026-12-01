@@ -155,10 +155,64 @@ namespace InstaloaderSharpGUI.Tests
             var t = new ActivityTracker();
             t.Feed("natgeo: Invalid username\nsecond error\n", LogKind.Error);
             t.Feed("Warning: something\n", LogKind.Warning);
-            // The summary at the end repeats earlier errors under a header; the header itself is not an error.
-            t.Feed("\nErrors or warnings occurred:\n", LogKind.Error);
             Assert.AreEqual(2, t.Errors);
             Assert.AreEqual(1, t.Warnings);
+        }
+
+        [TestMethod]
+        public void RepeatedErrorsInTheSummaryAreNotCountedAgain()
+        {
+            // Regression: every error was counted twice, when it occurred and in the summary at the end.
+            var t = new ActivityTracker();
+            t.Feed("natgeo: Invalid username\r\n", LogKind.Error);
+            t.Feed("Warning: something\r\n", LogKind.Warning);
+            t.Feed("same error\r\nsame error\r\n", LogKind.Error);
+            t.Feed("\nErrors or warnings occurred:\r\nnatgeo: Invalid username\r\n", LogKind.Error);
+            t.Feed("Warning: something\r\n", LogKind.Warning);
+            t.Feed("same error\r\nsame error\r\n", LogKind.Error);
+            Assert.AreEqual(3, t.Errors, "errors that occur twice count twice");
+            Assert.AreEqual(1, t.Warnings);
+        }
+
+        [TestMethod]
+        public void ErrorsAfterTheSummaryAreCounted()
+        {
+            // An unexpected error is only reported after the library has printed its summary.
+            var t = new ActivityTracker();
+            t.Feed("first\n\nErrors or warnings occurred:\nfirst\nUnexpected error: second\nfirst\n", LogKind.Error);
+            Assert.AreEqual(3, t.Errors);
+
+            t.Reset();
+            t.Feed("first\n\nErrors or warnings occurred:\nfirst\nfirst\n", LogKind.Error);
+            Assert.AreEqual(2, t.Errors, "an error is repeated as often as it occurred");
+
+            t.Reset();
+            t.Feed("first\nnot repeated\n\nErrors or warnings occurred:\nfirst\na new error\nnot repeated\n", LogKind.Error);
+            Assert.AreEqual(4, t.Errors, "a new error ends the summary");
+        }
+
+        [TestMethod]
+        public void SummaryOfALookUpDoesNotHideErrorsOfTheDownload()
+        {
+            var t = new ActivityTracker();
+            t.Feed("429 Too Many Requests\n\nErrors or warnings occurred:\n", LogKind.Error);
+            t.Feed("[ 1/12] ", LogKind.Output);
+            t.Feed("429 Too Many Requests\n", LogKind.Error);
+            Assert.AreEqual(2, t.Errors, "the download continued, so this is not the summary anymore");
+        }
+
+        [TestMethod]
+        public void ResetForgetsTheErrorsOfThePreviousDownload()
+        {
+            var t = new ActivityTracker();
+            t.Feed("an error\n\nErrors or warnings occurred:\n", LogKind.Error);
+            t.Reset();
+            t.Feed("an error\n", LogKind.Error);
+            Assert.AreEqual(1, t.Errors, "the summary of the previous download has ended");
+
+            t.Reset();
+            t.Feed("Errors or warnings occurred:\nan error\n", LogKind.Error);
+            Assert.AreEqual(1, t.Errors, "the error has not occurred in this download");
         }
 
         [TestMethod]

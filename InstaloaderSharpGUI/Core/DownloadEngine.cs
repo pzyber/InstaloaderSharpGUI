@@ -235,7 +235,12 @@ namespace InstaloaderSharpGUI.Core
         private static readonly Regex StepRx = new Regex(@"^\[\s*(\d+)(?:/\s*(\d+))?\]\s+(?:Downloading profile |Retrieving |Highlights "")");
         private static readonly Regex CountedRetrievingRx = new Regex(@"^\[\s*(\d+)(?:/\s*(\d+))?\]\s+(Retrieving .+?|Highlights "".+?)(?:\.\.\.|\.)?\s*$");
 
+        private const string SummaryHeader = "Errors or warnings occurred:";
+
         private string _line = "";
+        // Errors and warnings that have not been repeated in a summary, and how often each occurred.
+        private readonly Dictionary<string, int> _unrepeated = new Dictionary<string, int>();
+        private bool _inSummary;
 
         public long Item;
         public long ItemTotal;          // 0 = unknown
@@ -254,6 +259,8 @@ namespace InstaloaderSharpGUI.Core
             _line = "";
             Item = ItemTotal = ProfileIndex = ProfileTotal = Processed = Existing = Errors = Warnings = 0;
             Phase = CurrentItem = "";
+            _unrepeated.Clear();
+            _inSummary = false;
             Changed = true;
         }
 
@@ -264,7 +271,7 @@ namespace InstaloaderSharpGUI.Core
                 foreach (string l in text.Split('\n'))
                 {
                     string t = l.Trim();
-                    if (t.Length == 0 || t == "Errors or warnings occurred:")
+                    if (t.Length == 0 || IsRepeated(t))
                         continue;
                     if (kind == LogKind.Warning) Warnings++; else Errors++;
                 }
@@ -273,6 +280,7 @@ namespace InstaloaderSharpGUI.Core
             }
             if (kind != LogKind.Output)
                 return;
+            _inSummary = false;
             int start = 0;
             while (start <= text.Length)
             {
@@ -288,6 +296,30 @@ namespace InstaloaderSharpGUI.Core
                 _line = "";
                 start = nl + 1;
             }
+        }
+
+        /// <summary>
+        /// Whether a line of the error output is the header of the summary that the library prints when it is done, or
+        /// one of the errors and warnings that it repeats there. Only lines that occurred before are repeats: an
+        /// unexpected error can follow the summary, and a look-up can print its own during a download.
+        /// </summary>
+        private bool IsRepeated(string line)
+        {
+            if (line == SummaryHeader)
+            {
+                _inSummary = true;
+                return true;
+            }
+            int count;
+            _unrepeated.TryGetValue(line, out count);
+            if (_inSummary && count > 0)
+            {
+                _unrepeated[line] = count - 1;
+                return true;
+            }
+            _inSummary = false;
+            _unrepeated[line] = count + 1;
+            return false;
         }
 
         private void InspectPartial(bool fresh)
