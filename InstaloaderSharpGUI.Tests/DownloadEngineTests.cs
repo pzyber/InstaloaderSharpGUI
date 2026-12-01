@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using InstaloaderSharpGUI.Core;
+using InstaloaderSharpGUI.Pages;
+using InstaloaderSharpGUI.UI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ExitCode = InstaloaderSharp.Program.ExitCode;
 
@@ -85,6 +87,28 @@ namespace InstaloaderSharpGUI.Tests
             StringAssert.Contains(log, "Equivalent command: InstaloaderSharp \"bad target!\"");
             StringAssert.Contains(log, "Invalid username bad target!");
             StringAssert.Contains(log, "Errors or warnings occurred:");
+        }
+
+        [TestMethod]
+        public void EveryErrorIsCountedOnce()
+        {
+            // With the library's real output, which repeats the errors at the end.
+            JobFinishedEventArgs e = Run(new DownloadEngine(), Options("bad target!", "another bad one!"));
+            var tracker = new ActivityTracker();
+            int printed = 0;
+            foreach (KeyValuePair<string, LogKind> c in ConsoleRouter.Drain(int.MaxValue))
+            {
+                tracker.Feed(c.Key, c.Value);
+                printed += c.Key.Split(new[] { "Invalid username" }, StringSplitOptions.None).Length - 1;
+            }
+            Assert.AreEqual(4, printed, "each error is printed twice");
+            Assert.AreEqual(2, tracker.Errors);
+            Assert.AreEqual(0, tracker.Warnings);
+
+            string text;
+            System.Drawing.Color color;
+            ActivityPage.Describe(e, tracker, out text, out color);
+            StringAssert.Contains(text, "Completed with 2 problem(s)");
         }
 
         [TestMethod]

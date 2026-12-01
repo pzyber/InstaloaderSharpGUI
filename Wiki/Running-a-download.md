@@ -100,7 +100,7 @@ The status bar and the Activity page show the result:
 | Result | Meaning | Exit code of the same command |
 |---|---|---|
 | **Download complete** | Everything was downloaded | 0 |
-| **Completed with N problem(s)** | Finished, but errors or warnings occurred; see the output | 1 |
+| **Completed with N problem(s)** | Finished, but errors or warnings occurred; see the output. The output repeats them at the end, but each is counted once (InstaloaderSharp GUI 1.0.6 and earlier count them twice) | 1 |
 | **Stopped. Start again to resume where it left off.** | You clicked **Stop** | 5 |
 | **Download aborted** | Instagram stopped the download, for example because of **Abort on HTTP status codes**, because it requires verification (for example a captcha), or because it keeps redirecting a suspended or restricted account (see [Troubleshooting and FAQ](Troubleshooting-and-FAQ#rate-limits-and-blocks)) | 4 |
 | **Login failed** | Signing in did not work, for example because Instagram wants the account verified; a dialog explains why | 3 |

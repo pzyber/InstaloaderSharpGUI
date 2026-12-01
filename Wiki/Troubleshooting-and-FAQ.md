@@ -108,7 +108,10 @@ Use InstaloaderSharp 1.0.5 or later; older versions stop after the first few tag
 Each tagged post is loaded with a request of its own. Older versions of InstaloaderSharp also ask Instagram's app for each picture's details, two requests per post; use InstaloaderSharp 1.1.6 or later, which needs one. With **Fast update** or **Remember latest downloads**, later downloads only load the new tagged posts. Spread first downloads of large profiles over several days, one profile at a time.
 
 **The download stops with *IndexError: list index out of range*.**
-Instagram listed a post without its pictures. Use InstaloaderSharp 1.1.6 or later, which loads the pictures from the post's details instead and continues. If the details contain no pictures either, the error *Instagram returned no picture of …* names the post, and the other posts are still downloaded.
+Instagram listed a post, or a video of a story or highlight, without its picture. Use InstaloaderSharp 1.1.9 or later. It loads the pictures of such a post from the post's details (as 1.1.6 and later do), and saves a video without its cover; versions 1.1.6 to 1.1.8 still stop at a story or highlight video without a cover. If there is no file at all, an error names the item (see below), and the other items are still downloaded.
+
+***Instagram returned no picture of …*, *no video of …*, *no video thumbnail of …*, *no file for …***
+Instagram no longer has this file, which happens with some old posts and highlights, so it cannot be downloaded. Everything else is saved: the video without its cover, or the other items of a post with several pictures or videos. The download continues, and ends with **Completed with N problem(s)**.
 
 ***Fetching Post metadata of … failed: Instagram answered without the post***
 Instagram answered the details of a post without the post; it has answered normally later. A download of tagged posts or reels stops at that post so that none is skipped. Start the download again later: it continues at that post. InstaloaderSharp 1.1.6 or later names the post and shows the start of Instagram's answer; older versions only report *Fetching Post metadata failed.*
