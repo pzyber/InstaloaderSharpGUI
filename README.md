@@ -4,7 +4,7 @@ A Graphical User Interface program for [InstaloaderSharp](https://github.com/pzy
 captions and other metadata from Instagram: whole profiles, single posts, hashtags, locations, your feed, your
 saved posts, stories and highlights. It does this without a command line.
 
-This version of InstaloaderSharp GUI has been tested for compatibility with InstaloaderSharp 1.1.9, but might be compatible with later versions.
+This version of InstaloaderSharp GUI has been tested for compatibility with InstaloaderSharp 1.1.10, but might be compatible with later versions.
 
 Everything that InstaloaderSharp's command line can do is available in the GUI. The GUI does not start
 `InstaloaderSharp.exe` as a separate process. It uses it as a library, so you also get things the console
@@ -188,6 +188,9 @@ stories, saved posts, followees and locations require login."
 
 To download only the profile picture, turn off everything except **Profile picture**. To download only
 stories, turn on **Stories** and turn off **Posts**.
+
+Each profile is downloaded in this order: profile picture, highlights, posts, reels and tagged posts. The stories of
+all profiles come last, after all profiles.
 
 ### What to save of each post
 

@@ -24,6 +24,8 @@ These switches apply to every **profile** target (and to the profiles of a **fol
 
 "Recommended" means that the program does not require you to be signed in, but Instagram may answer these requests only for signed-in users.
 
+Each profile is downloaded in this order: profile picture, metadata, highlights, posts, reels and tagged posts. The stories of all profiles come last, after all profiles, because they are loaded together. This order needs InstaloaderSharp 1.1.10 or later; older versions download the tagged posts, reels, highlights and posts of each profile, in that order.
+
 - To download **only the profile picture**, turn off everything except **Profile picture** (the console's `--profile-pic-only`).
 - To download **only stories**, turn on **Stories** and turn off **Posts** (the console's `--stories-only`).
 - Stories are only available for 24 hours, so download them regularly if you want to keep them. Highlights stay until the owner removes them.
