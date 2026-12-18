@@ -237,10 +237,23 @@ namespace InstaloaderSharpGUI.Core
 
         private const string SummaryHeader = "Errors or warnings occurred:";
 
+        // Notes that InstaloaderSharp prints while it retries a request. They are not repeated at the end and do not
+        // change the exit code; if the request fails for good, its error follows separately.
+        private const string RetryingSuffix = "[retrying; skip with ^C]";
+        private const string RetryShorterPage = "HTTP Error 400 (Bad Request) on GraphQL Query. Retrying with shorter page length.";
+        // On "429 Too Many Requests": the requests per type, this text wrapped into lines, and the time of the retry.
+        private const string RateLimitHeader = "Number of requests within last ";
+        private const string TooManyRequestsText =
+            "Instagram responded with HTTP error \"429 - Too Many Requests\". Please do not run multiple instances of " +
+            "Instaloader in parallel or within short sequence. Also, do not use any Instagram App while Instaloader is running.";
+        private const string RetryTime = "The request will be retried in ";
+        private static readonly Regex RequestCountRx = new Regex(@"^(?:\*\s+)?[^:]+:(?:\s+\d+)+$");
+
         private string _line = "";
         // Errors and warnings that have not been repeated in a summary, and how often each occurred.
         private readonly Dictionary<string, int> _unrepeated = new Dictionary<string, int>();
         private bool _inSummary;
+        private bool _inRateLimitNote;
 
         public long Item;
         public long ItemTotal;          // 0 = unknown
@@ -260,7 +273,7 @@ namespace InstaloaderSharpGUI.Core
             Item = ItemTotal = ProfileIndex = ProfileTotal = Processed = Existing = Errors = Warnings = 0;
             Phase = CurrentItem = "";
             _unrepeated.Clear();
-            _inSummary = false;
+            _inSummary = _inRateLimitNote = false;
             Changed = true;
         }
 
@@ -271,7 +284,7 @@ namespace InstaloaderSharpGUI.Core
                 foreach (string l in text.Split('\n'))
                 {
                     string t = l.Trim();
-                    if (t.Length == 0 || IsRepeated(t))
+                    if (t.Length == 0 || IsRetryNote(t) || IsRepeated(t))
                         continue;
                     if (kind == LogKind.Warning) Warnings++; else Errors++;
                 }
@@ -280,7 +293,7 @@ namespace InstaloaderSharpGUI.Core
             }
             if (kind != LogKind.Output)
                 return;
-            _inSummary = false;
+            _inSummary = _inRateLimitNote = false;
             int start = 0;
             while (start <= text.Length)
             {
@@ -296,6 +309,29 @@ namespace InstaloaderSharpGUI.Core
                 _line = "";
                 start = nl + 1;
             }
+        }
+
+        /// <summary>Whether a line of the error output is a note about a request that is retried.</summary>
+        private bool IsRetryNote(string line)
+        {
+            if (line.EndsWith(RetryingSuffix, StringComparison.Ordinal) || line == "[skipped by user]" || line == RetryShorterPage)
+                return true;
+            if (line.StartsWith(RateLimitHeader, StringComparison.Ordinal))
+            {
+                _inRateLimitNote = true;
+                return true;
+            }
+            if (!_inRateLimitNote)
+                return false;
+            if (line.StartsWith(RetryTime, StringComparison.Ordinal))
+            {
+                _inRateLimitNote = false;
+                return true;
+            }
+            if (RequestCountRx.IsMatch(line) || TooManyRequestsText.Contains(line))
+                return true;
+            _inRateLimitNote = false;
+            return false;
         }
 
         /// <summary>

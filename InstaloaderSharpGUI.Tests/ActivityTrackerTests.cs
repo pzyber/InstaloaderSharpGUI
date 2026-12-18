@@ -216,6 +216,50 @@ namespace InstaloaderSharpGUI.Tests
         }
 
         [TestMethod]
+        public void RetryNotesAreNotErrors()
+        {
+            // Regression: a download whose request was retried successfully ended with errors.
+            var t = new ActivityTracker();
+            t.Feed("JSON Query to api/graphql: 500 Internal Server Error when accessing https://www.instagram.com/api/graphql " +
+                   "[retrying; skip with ^C]\r\n", LogKind.Error);
+            t.Feed("HTTP Error 400 (Bad Request) on GraphQL Query. Retrying with shorter page length.\r\n", LogKind.Error);
+            Assert.AreEqual(0, t.Errors);
+
+            // Skipping a retry with ^C: the note is not an error, the failed request is.
+            t.Feed("[skipped by user]\r\n-BlWFBJxhBtI: JSON Query to api/graphql: 500 Internal Server Error\r\n", LogKind.Error);
+            Assert.AreEqual(1, t.Errors);
+        }
+
+        [TestMethod]
+        public void TooManyRequestsNotesAreNotErrors()
+        {
+            var t = new ActivityTracker();
+            t.Feed("Number of requests within last 10/11/20/22/30/60 minutes grouped by type:\r\n" +
+                   " *                            other:    3    3    3    3    3    3\r\n" +
+                   "      d6f4427fbe92d846298cf93df0b937d3:    1    1    1    1    1    1\r\n" +
+                   "Instagram responded with HTTP error \"429 - Too Many Requests\". Please\r\n" +
+                   "do not run multiple instances of Instaloader in parallel or within\r\n" +
+                   "short sequence. Also, do not use any Instagram App while Instaloader is\r\n" +
+                   "running.\r\n" +
+                   "The request will be retried in 9 minutes, at 14:32.\r\n", LogKind.Error);
+            Assert.AreEqual(0, t.Errors);
+
+            // The notes end with the time of the retry, or when something else follows.
+            t.Feed("other: 3\r\nrunning.\r\n", LogKind.Error);
+            Assert.AreEqual(2, t.Errors);
+            t.Feed("Number of requests within last 10/11/20/22/30/60 minutes grouped by type:\r\n", LogKind.Error);
+            t.Feed("[ 1/12] ", LogKind.Output);
+            t.Feed("other: 3\r\n", LogKind.Error);
+            Assert.AreEqual(3, t.Errors);
+            t.Feed("Number of requests within last 10/11/20/22/30/60 minutes grouped by type:\r\na real error\r\nother: 3\r\n", LogKind.Error);
+            Assert.AreEqual(5, t.Errors);
+            t.Feed("Number of requests within last 10/11/20/22/30/60 minutes grouped by type:\r\n", LogKind.Error);
+            t.Reset();
+            t.Feed("other: 3\r\n", LogKind.Error);
+            Assert.AreEqual(1, t.Errors);
+        }
+
+        [TestMethod]
         public void IgnoresMessagesFromTheGui()
         {
             var t = new ActivityTracker();
