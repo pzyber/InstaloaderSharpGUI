@@ -50,7 +50,7 @@ The same problems are also shown in the status bar and under the target list whi
 |---|---|
 | **Items** | Posts and story items processed so far |
 | **Already saved** | Items whose files existed already and were skipped |
-| **Warnings**, **Errors** | Problems so far; the tiles turn amber or red when they are not zero |
+| **Warnings**, **Errors** | Problems so far; the tiles turn amber or red when they are not zero. Notes about requests that are retried, such as *[retrying; skip with ^C]* or the notes after *429 - Too Many Requests*, are shown in red in the output but not counted (InstaloaderSharp GUI 1.0.7 and earlier count them) |
 | **Elapsed** | The running time |
 | Current step | What is being done, for example "Retrieving posts from profile natgeo · profile 2 of 5" |
 | Progress bars | A thin blue bar for the profiles when several are downloaded, and a bar for the items of the current target. The bar moves when the total is known and is animated when it is not, for example for hashtags and the feed |
@@ -100,7 +100,7 @@ The status bar and the Activity page show the result:
 | Result | Meaning | Exit code of the same command |
 |---|---|---|
 | **Download complete** | Everything was downloaded | 0 |
-| **Completed with N problem(s)** | Finished, but errors or warnings occurred; see the output. The output repeats them at the end, but each is counted once (InstaloaderSharp GUI 1.0.6 and earlier count them twice) | 1 |
+| **Completed with N problem(s)** | Finished, but errors or warnings occurred; see the output. The output repeats them at the end, but each is counted once (InstaloaderSharp GUI 1.0.6 and earlier count them twice). A download whose requests only had to be retried is **Download complete** | 1 |
 | **Stopped. Start again to resume where it left off.** | You clicked **Stop** | 5 |
 | **Download aborted** | Instagram stopped the download, for example because of **Abort on HTTP status codes**, because it requires verification (for example a captcha), or because it keeps redirecting a suspended or restricted account (see [Troubleshooting and FAQ](Troubleshooting-and-FAQ#rate-limits-and-blocks)) | 4 |
 | **Login failed** | Signing in did not work, for example because Instagram wants the account verified; a dialog explains why | 3 |

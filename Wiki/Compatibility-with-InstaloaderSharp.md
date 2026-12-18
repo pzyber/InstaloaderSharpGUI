@@ -41,6 +41,7 @@ Some features depend on fixes in InstaloaderSharp:
 
 | Feature | Needs InstaloaderSharp |
 |---|---|
+| Downloading **reels** and **tagged posts** with accounts for which Instagram redirects the older queries to its home page (older versions fail with *Expecting value: line 1 column 1 (char 0)*); stopping the list at once, instead of retrying, when Instagram redirects a query anyway | 1.1.11 or later |
 | Downloading each profile's **highlights, posts, reels and tagged posts** in that order (older versions download the tagged posts, reels, highlights and posts, in that order) | 1.1.10 or later |
 | Saving the rest when Instagram no longer has a file: videos of **stories and highlights** without their cover (older versions stop the whole download with *IndexError: list index out of range*), and the other items of a **post with several pictures or videos** (older versions skip the rest of the post) | 1.1.9 or later |
 | Downloading **single posts** without being signed in (Instagram rejects the query that older versions use); downloading your **saved posts** with accounts for which Instagram redirects the older query (older versions fail with *Expecting value: line 1 column 1 (char 0)*) | 1.1.8 or later |

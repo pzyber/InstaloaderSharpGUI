@@ -111,6 +111,46 @@ namespace InstaloaderSharpGUI.Tests
             StringAssert.Contains(text, "Completed with 2 problem(s)");
         }
 
+        /// <summary>Waits before retrying a request that Instagram answered with 429, without sleeping.</summary>
+        private sealed class NoSleepRateController : InstaloaderSharp.RateController
+        {
+            public NoSleepRateController(InstaloaderSharp.InstaloaderContext context) : base(context)
+            {
+            }
+
+            public override double QueryWaittime(string queryType, double currentTime, bool untrackedQueries = false)
+            {
+                return untrackedQueries ? 540 : 0;
+            }
+
+            public override void Sleep(double secs)
+            {
+            }
+        }
+
+        [TestMethod]
+        public void TooManyRequestsIsNotAnError()
+        {
+            // With the library's real output when it waits to retry a request.
+            var context = new InstaloaderSharp.InstaloaderContext(sleep: false, quiet: true);
+            var rateController = new NoSleepRateController(context);
+            rateController.WaitBeforeQuery("other");
+            rateController.WaitBeforeQuery("d6f4427fbe92d846298cf93df0b937d3");
+            rateController.Handle429("other");
+            var tracker = new ActivityTracker();
+            string output = "";
+            foreach (KeyValuePair<string, LogKind> c in ConsoleRouter.Drain(int.MaxValue))
+            {
+                tracker.Feed(c.Key, c.Value);
+                output += c.Key;
+            }
+            StringAssert.Contains(output, "429 - Too Many Requests");
+            StringAssert.Contains(output, "d6f4427fbe92d846298cf93df0b937d3");
+            StringAssert.Contains(output, "The request will be retried in");
+            Assert.AreEqual(0, tracker.Errors, output);
+            Assert.AreEqual(0, tracker.Warnings);
+        }
+
         [TestMethod]
         public void OptionsAreCopiedWhenStarting()
         {
